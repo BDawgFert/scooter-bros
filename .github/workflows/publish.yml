@@ -1,0 +1,39 @@
+name: Publish ScooterBros
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scooter-bros.zip
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Unpack ScooterBros
+        run: |
+          mkdir -p site
+          unzip -q scooter-bros.zip -d site
+          test -f site/index.html
+          test -f site/sw.js
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
